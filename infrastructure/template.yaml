@@ -1,0 +1,341 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: NIVARA — Humanitarian Resource Network (API Gateway HTTP API, Lambda, DynamoDB, Cognito)
+
+Globals:
+  Function:
+    Runtime: nodejs20.x
+    Timeout: 10
+    MemorySize: 256
+    Architectures:
+      - arm64
+
+Resources:
+  # ============================================================
+  # Amazon Cognito User Pool & 5 Role Groups
+  # ============================================================
+  NivaraUserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: nivara-users
+      AutoVerifiedAttributes:
+        - email
+      UsernameAttributes:
+        - email
+      Schema:
+        - Name: role
+          AttributeDataType: String
+          Mutable: true
+        - Name: centreName
+          AttributeDataType: String
+          Mutable: true
+        - Name: shelterId
+          AttributeDataType: String
+          Mutable: true
+
+  NivaraUserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      ClientName: nivara-web-client
+      UserPoolId: !Ref NivaraUserPool
+      GenerateSecret: false
+      ExplicitAuthFlows:
+        - ALLOW_USER_SRP_AUTH
+        - ALLOW_REFRESH_TOKEN_AUTH
+
+  AdminGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: Admin
+      UserPoolId: !Ref NivaraUserPool
+
+  CollectionCentreGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: CollectionCentre
+      UserPoolId: !Ref NivaraUserPool
+
+  ShelterGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: Shelter
+      UserPoolId: !Ref NivaraUserPool
+
+  VolunteerGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: Volunteer
+      UserPoolId: !Ref NivaraUserPool
+
+  DonorGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: Donor
+      UserPoolId: !Ref NivaraUserPool
+
+  # ============================================================
+  # Amazon DynamoDB Tables (PAY_PER_REQUEST)
+  # ============================================================
+  InventoryTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: nivara-inventory
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+
+  RequestsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: nivara-requests
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+
+  DeliveryJobsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: nivara-delivery-jobs
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+
+  DonationsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: nivara-donations
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+
+  ReservationsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: nivara-reservations
+      BillingMode: PAY_PER_REQUEST
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+
+  # ============================================================
+  # API Gateway HTTP API + Cognito JWT Authorizer
+  # ============================================================
+  NivaraHttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins:
+          - '*'
+        AllowHeaders:
+          - Content-Type
+          - Authorization
+          - Idempotency-Key
+        AllowMethods:
+          - GET
+          - POST
+          - PATCH
+          - DELETE
+          - OPTIONS
+      Auth:
+        DefaultAuthorizer: CognitoJwt
+        Authorizers:
+          CognitoJwt:
+            IdentitySource: $request.header.Authorization
+            JwtConfiguration:
+              issuer: !Sub https://cognito-idp.${AWS::Region}.amazonaws.com/${NivaraUserPool}
+              audience:
+                - !Ref NivaraUserPoolClient
+
+  # ============================================================
+  # AWS Lambda Functions (Least-Privilege Table Policies)
+  # ============================================================
+  InventoryFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/dist/handlers/
+      Handler: inventory.handler
+      Environment:
+        Variables:
+          INVENTORY_TABLE: !Ref InventoryTable
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref InventoryTable
+      Events:
+        ListInventory:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref NivaraHttpApi
+            Path: /inventory
+            Method: GET
+        CreateInventory:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref NivaraHttpApi
+            Path: /inventory
+            Method: POST
+        UpdateInventory:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref NivaraHttpApi
+            Path: /inventory/{id}
+            Method: PATCH
+        DeleteInventory:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref NivaraHttpApi
+            Path: /inventory/{id}
+            Method: DELETE
+
+  RequestsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/dist/handlers/
+      Handler: requests.handler
+      Environment:
+        Variables:
+          REQUESTS_TABLE: !Ref RequestsTable
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref RequestsTable
+      Events:
+        ListRequests:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref NivaraHttpApi
+            Path: /requests
+            Method: GET
+        CreateRequest:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref NivaraHttpApi
+            Path: /requests
+            Method: POST
+        UpdateRequest:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref NivaraHttpApi
+            Path: /requests/{id}
+            Method: PATCH
+
+  JobsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/dist/handlers/
+      Handler: jobs.handler
+      Environment:
+        Variables:
+          JOBS_TABLE: !Ref DeliveryJobsTable
+          INVENTORY_TABLE: !Ref InventoryTable
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref DeliveryJobsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref InventoryTable
+      Events:
+        ListJobs:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref NivaraHttpApi
+            Path: /jobs
+            Method: GET
+        CreateJob:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref NivaraHttpApi
+            Path: /jobs
+            Method: POST
+        AcceptJob:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref NivaraHttpApi
+            Path: /jobs/{id}/accept
+            Method: POST
+
+  DonationsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/dist/handlers/
+      Handler: donations.handler
+      Environment:
+        Variables:
+          DONATIONS_TABLE: !Ref DonationsTable
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref DonationsTable
+      Events:
+        ListDonations:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref NivaraHttpApi
+            Path: /donations
+            Method: GET
+        CreateDonation:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref NivaraHttpApi
+            Path: /donations
+            Method: POST
+
+  ReservationsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/dist/handlers/
+      Handler: reservations.handler
+      Environment:
+        Variables:
+          RESERVATIONS_TABLE: !Ref ReservationsTable
+          INVENTORY_TABLE: !Ref InventoryTable
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ReservationsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref InventoryTable
+      Events:
+        ListReservations:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref NivaraHttpApi
+            Path: /reservations
+            Method: GET
+        CreateReservation:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref NivaraHttpApi
+            Path: /reservations
+            Method: POST
+        PickupReservation:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref NivaraHttpApi
+            Path: /reservations/{id}/pickup
+            Method: POST
+
+Outputs:
+  ApiBaseUrl:
+    Value: !Sub https://${NivaraHttpApi}.execute-api.${AWS::Region}.amazonaws.com
+  CognitoUserPoolId:
+    Value: !Ref NivaraUserPool
+  CognitoClientId:
+    Value: !Ref NivaraUserPoolClient
