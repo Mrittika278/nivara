@@ -1,4 +1,4 @@
-# 🌍 NIVARA - Smart Donation & Humanitarian Aid Distribution Network
+# 🌍NIVARA-Smart Donation & Resource Distribution Network
 
 
 <p align="center">
