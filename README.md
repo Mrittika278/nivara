@@ -1,7 +1,7 @@
 # 🌍 NIVARA
 
 <p align="center">
-  <strong>### Smart Donation & Humanitarian Aid Distribution Network</strong>
+  <strong>Smart Donation & Humanitarian Aid Distribution Network</strong>
 </p>
 <p align="center">
   <strong>Connecting resources. Predicting needs. Delivering hope.</strong>
