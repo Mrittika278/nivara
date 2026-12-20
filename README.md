@@ -1,6 +1,8 @@
 # 🌍 NIVARA
-### Smart Donation & Humanitarian Aid Distribution Network
 
+<p align="center">
+  <strong>### Smart Donation & Humanitarian Aid Distribution Network</strong>
+</p>
 <p align="center">
   <strong>Connecting resources. Predicting needs. Delivering hope.</strong>
 </p>
@@ -751,13 +753,9 @@ Configure the frontend with the deployed API endpoint and the required Cognito c
 Nivara's architecture can be extended to support:
 
 - Machine-learning-based demand forecasting trained on verified historical data.
-- Automated resource redistribution recommendations.
 - Integration with verified NGOs and disaster-response organisations.
 - Real-time delivery tracking with volunteer consent.
 - Payment gateway integration for transparent monetary donations.
-- Regional emergency data integrations.
-- Advanced optimisation algorithms for multi-centre allocation and delivery planning.
-- Multilingual interfaces for wider accessibility.
 
 ---
 
@@ -771,7 +769,7 @@ That is the future Nivara aims to help build.
 
 <p align="center">
   <strong>🌍 NIVARA</strong><br/>
-  <em>Connecting resources and delivering hope.</em>
+  <em>Connecting resources,delivering hope.</em>
 </p>
 
 ---
