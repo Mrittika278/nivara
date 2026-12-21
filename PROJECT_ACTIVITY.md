@@ -199,6 +199,11 @@ Rendered when `page === "inventory"`:
 
 > **Instructions for future agents:** Append a new entry at the top of this log (newest first) whenever you implement features, fix bugs, refactor code, or change dependencies. Also update Sections 2–5 above if the architecture, files, or implemented features change.
 
+### 2026-12-21 — GitHub Pages Deployment Setup & Fixes
+- **Summary:** Fixed `base: './'` placement in `vite.config.ts`, added missing template-literal backticks around `HERO_PHOTO_URL` in `src/pages/Login.tsx`, switched `BrowserRouter` to `HashRouter` in `src/main.tsx` for reliable GitHub Pages route refreshes, and created `.github/workflows/deploy.yml` for automated GitHub Pages deployment.
+- **Created:** `.github/workflows/deploy.yml`.
+- **Modified:** `vite.config.ts`, `src/pages/Login.tsx`, `src/main.tsx`.
+
 ### 2026-12-20 — Landing Banner Photo & Tagline Update
 - **Summary:** Replaced the landing page Unsplash photo with the user-uploaded photo (`public/nivara-hero.jpg`), removed the green tint/overlay in favour of a minimal neutral edge scrim so the image keeps its natural colors, and updated the tagline to `Connecting resources, delivering Hope.`.
 - **Created:** `public/nivara-hero.jpg`.

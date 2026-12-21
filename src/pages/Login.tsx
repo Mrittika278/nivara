@@ -29,40 +29,40 @@ const ROLE_OPTIONS: Array<{
   short: string;
   icon: React.ReactNode;
 }> = [
-  {
-    role: "Collection Centre",
-    label: "Collection Centre",
-    short: "Centre",
-    icon: <Warehouse size={15} />,
-  },
-  {
-    role: "Shelter",
-    label: "Shelter",
-    short: "Shelter",
-    icon: <Building2 size={15} />,
-  },
-  {
-    role: "Volunteer",
-    label: "Volunteer / Delivery Personnel",
-    short: "Volunteer",
-    icon: <Truck size={15} />,
-  },
-  {
-    role: "Donor",
-    label: "Donor",
-    short: "Donor",
-    icon: <HeartHandshake size={15} />,
-  },
-  {
-    role: "Admin",
-    label: "Admin",
-    short: "Admin",
-    icon: <Shield size={15} />,
-  },
-];
+    {
+      role: "Collection Centre",
+      label: "Collection Centre",
+      short: "Centre",
+      icon: <Warehouse size={15} />,
+    },
+    {
+      role: "Shelter",
+      label: "Shelter",
+      short: "Shelter",
+      icon: <Building2 size={15} />,
+    },
+    {
+      role: "Volunteer",
+      label: "Volunteer / Delivery Personnel",
+      short: "Volunteer",
+      icon: <Truck size={15} />,
+    },
+    {
+      role: "Donor",
+      label: "Donor",
+      short: "Donor",
+      icon: <HeartHandshake size={15} />,
+    },
+    {
+      role: "Admin",
+      label: "Admin",
+      short: "Admin",
+      icon: <Shield size={15} />,
+    },
+  ];
 
 // Authentic uploaded humanitarian donation banner photo
-const HERO_PHOTO_URL = "/nivara-hero.jpg";
+const HERO_PHOTO_URL = `${import.meta.env.BASE_URL}nivara-hero.jpg`;
 
 export default function Login() {
   const { signInAsDemo, loginWithCredentials, registerAccount, isCognitoConfigured } =
@@ -276,22 +276,20 @@ export default function Login() {
             <button
               type="button"
               onClick={() => switchMode("login")}
-              className={`inline-flex items-center justify-center gap-1.5 py-2.5 text-sm font-semibold rounded-lg transition-all cursor-pointer ${
-                mode === "login"
+              className={`inline-flex items-center justify-center gap-1.5 py-2.5 text-sm font-semibold rounded-lg transition-all cursor-pointer ${mode === "login"
                   ? "bg-white text-[#123c30] shadow-sm"
                   : "text-[#63786c] hover:text-[#123c30]"
-              }`}
+                }`}
             >
               <LogIn size={15} /> Login
             </button>
             <button
               type="button"
               onClick={() => switchMode("register")}
-              className={`inline-flex items-center justify-center gap-1.5 py-2.5 text-sm font-semibold rounded-lg transition-all cursor-pointer ${
-                mode === "register"
+              className={`inline-flex items-center justify-center gap-1.5 py-2.5 text-sm font-semibold rounded-lg transition-all cursor-pointer ${mode === "register"
                   ? "bg-white text-[#123c30] shadow-sm"
                   : "text-[#63786c] hover:text-[#123c30]"
-              }`}
+                }`}
             >
               <UserPlus size={15} /> Create Account
             </button>
@@ -426,11 +424,10 @@ export default function Login() {
                         setSelectedRole(opt.role);
                         setError(null);
                       }}
-                      className={`flex flex-col items-center justify-center gap-1 py-2 px-1.5 rounded-xl border text-[11px] font-semibold cursor-pointer transition-all ${
-                        active
+                      className={`flex flex-col items-center justify-center gap-1 py-2 px-1.5 rounded-xl border text-[11px] font-semibold cursor-pointer transition-all ${active
                           ? "border-[#123c30] bg-[#123c30] text-white shadow-sm"
                           : "border-[#e3eae5] bg-[#f8faf8] text-[#4c6156] hover:border-[#bfd2c6]"
-                      }`}
+                        }`}
                     >
                       {opt.icon}
                       <span className="leading-tight text-center">
@@ -484,10 +481,10 @@ export default function Login() {
                   {selectedRole === "Collection Centre"
                     ? "Manager name *"
                     : selectedRole === "Shelter"
-                    ? "Representative name *"
-                    : selectedRole === "Donor"
-                    ? "Full name / Organisation *"
-                    : "Full name *"}
+                      ? "Representative name *"
+                      : selectedRole === "Donor"
+                        ? "Full name / Organisation *"
+                        : "Full name *"}
                   <input
                     value={name}
                     onChange={(e) => setName(e.target.value)}
@@ -562,27 +559,27 @@ export default function Login() {
 
                 {(selectedRole === "Collection Centre" ||
                   selectedRole === "Shelter") && (
-                  <>
-                    <label className="grid gap-1 text-xs font-semibold text-[#294536]">
-                      State *
-                      <input
-                        value={stateName}
-                        onChange={(e) => setStateName(e.target.value)}
-                        placeholder="e.g. Tamil Nadu"
-                        className="px-3 py-2 border border-[#dce5de] rounded-lg text-sm font-normal focus:outline-none focus:border-[#1e6848]"
-                      />
-                    </label>
-                    <label className="grid gap-1 text-xs font-semibold text-[#294536]">
-                      District *
-                      <input
-                        value={district}
-                        onChange={(e) => setDistrict(e.target.value)}
-                        placeholder="e.g. Coimbatore"
-                        className="px-3 py-2 border border-[#dce5de] rounded-lg text-sm font-normal focus:outline-none focus:border-[#1e6848]"
-                      />
-                    </label>
-                  </>
-                )}
+                    <>
+                      <label className="grid gap-1 text-xs font-semibold text-[#294536]">
+                        State *
+                        <input
+                          value={stateName}
+                          onChange={(e) => setStateName(e.target.value)}
+                          placeholder="e.g. Tamil Nadu"
+                          className="px-3 py-2 border border-[#dce5de] rounded-lg text-sm font-normal focus:outline-none focus:border-[#1e6848]"
+                        />
+                      </label>
+                      <label className="grid gap-1 text-xs font-semibold text-[#294536]">
+                        District *
+                        <input
+                          value={district}
+                          onChange={(e) => setDistrict(e.target.value)}
+                          placeholder="e.g. Coimbatore"
+                          className="px-3 py-2 border border-[#dce5de] rounded-lg text-sm font-normal focus:outline-none focus:border-[#1e6848]"
+                        />
+                      </label>
+                    </>
+                  )}
 
                 {selectedRole === "Shelter" && (
                   <label className="grid gap-1 text-xs font-semibold text-[#294536]">
@@ -628,28 +625,28 @@ export default function Login() {
                 {(selectedRole === "Collection Centre" ||
                   selectedRole === "Shelter" ||
                   selectedRole === "Volunteer") && (
-                  <label className="grid gap-1 text-xs font-semibold text-[#294536] sm:col-span-2">
-                    Location (City / Coordinates)
-                    <div className="flex gap-2">
-                      <input
-                        value={location}
-                        onChange={(e) => setLocation(e.target.value)}
-                        placeholder="e.g. Coimbatore or 11.0168, 76.9558"
-                        className="flex-1 px-3 py-2 border border-[#dce5de] rounded-lg text-sm font-normal focus:outline-none focus:border-[#1e6848]"
-                      />
-                      <button
-                        type="button"
-                        onClick={handleUseGeolocation}
-                        disabled={geoLoading}
-                        className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-[#dce5de] bg-[#f8faf8] hover:bg-[#edf3ef] text-xs font-medium text-[#1e6848] cursor-pointer shrink-0"
-                        title="Use browser location (with permission)"
-                      >
-                        <Crosshair size={14} />
-                        {geoLoading ? "..." : "GPS"}
-                      </button>
-                    </div>
-                  </label>
-                )}
+                    <label className="grid gap-1 text-xs font-semibold text-[#294536] sm:col-span-2">
+                      Location (City / Coordinates)
+                      <div className="flex gap-2">
+                        <input
+                          value={location}
+                          onChange={(e) => setLocation(e.target.value)}
+                          placeholder="e.g. Coimbatore or 11.0168, 76.9558"
+                          className="flex-1 px-3 py-2 border border-[#dce5de] rounded-lg text-sm font-normal focus:outline-none focus:border-[#1e6848]"
+                        />
+                        <button
+                          type="button"
+                          onClick={handleUseGeolocation}
+                          disabled={geoLoading}
+                          className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-[#dce5de] bg-[#f8faf8] hover:bg-[#edf3ef] text-xs font-medium text-[#1e6848] cursor-pointer shrink-0"
+                          title="Use browser location (with permission)"
+                        >
+                          <Crosshair size={14} />
+                          {geoLoading ? "..." : "GPS"}
+                        </button>
+                      </div>
+                    </label>
+                  )}
               </div>
 
               <button
